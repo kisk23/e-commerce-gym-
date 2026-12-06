@@ -100,7 +100,7 @@ export default async function Footer() {
                   </LocalizedClientLink>
                 </li> */}
                 <li>
-                  <LocalizedClientLink
+                  <a
                     className="cursor-pointer"
                     href={`https://www.instagram.com/elvaruae`}
                     data-testid="category-link"
@@ -112,10 +112,10 @@ export default async function Footer() {
                       width={32}
                       height={32}
                     />
-                  </LocalizedClientLink>
+                  </a>
                 </li>
                 <li>
-                  <LocalizedClientLink
+                  <a
                     className="cursor-pointer"
                     href={`https://www.tiktok.com/@elvaruae`}
                     data-testid="category-link"
@@ -127,7 +127,7 @@ export default async function Footer() {
                       width={32}
                       height={32}
                     />
-                  </LocalizedClientLink>
+                  </a>
                 </li>
               </ul>
               <a

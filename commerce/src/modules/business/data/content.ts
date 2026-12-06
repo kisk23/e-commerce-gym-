@@ -18,6 +18,7 @@ import {
   MessageCircle,
   Package,
   Apple,
+  Camera,
 } from "lucide-react"
 
 import type {
@@ -186,7 +187,7 @@ export const mottoBadges: MottoBadge[] = [
     icon: Handshake,
     label: "Trusted Partnerships",
   },
-];
+]
 
 export const contactItems: ContactItem[] = [
   { icon: MapPin, label: siteConfig.location },
@@ -196,5 +197,14 @@ export const contactItems: ContactItem[] = [
     href: `tel:${siteConfig.phone.replace(/\s+/g, "")}`,
   },
   { icon: Mail, label: siteConfig.email, href: `mailto:${siteConfig.email}` },
-  { icon: MessageCircle, label: "WhatsApp", href: "https://wa.me/971547099555" },
+  {
+    icon: MessageCircle,
+    label: "WhatsApp",
+    href: "https://wa.me/971505207438",
+  },
+  {
+    icon: Camera,
+    label: "Instagram",
+    href: "https://www.instagram.com/elvaruae",
+  },
 ]

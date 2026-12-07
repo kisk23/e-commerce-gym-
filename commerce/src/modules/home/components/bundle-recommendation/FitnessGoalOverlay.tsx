@@ -79,7 +79,7 @@ export default function FitnessGoalOverlay({
 
         <div className="text-center mb-10">
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            What&apos;s Your Fitness Goal?
+            What&apos;s Your Goal?
           </h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             Tell us what you&apos;re working towards, and we&apos;ll recommend
@@ -88,7 +88,7 @@ export default function FitnessGoalOverlay({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          {goalOptions.map((goal) => (
+          {goalOptions.filter((goal) => goal.id !== "special").map((goal) => (
             <button
               key={goal.id}
               onClick={() => handleGoalSelect(goal.id)}
@@ -128,7 +128,7 @@ export default function FitnessGoalOverlay({
 
         <div className="text-center">
           <p className="text-sm text-gray-500">
-            Not sure? Choose &quot;General Health&quot; to see all available
+            Not sure? Choose &quot;Family Essentials&quot; to see all available
             bundles.
           </p>
         </div>

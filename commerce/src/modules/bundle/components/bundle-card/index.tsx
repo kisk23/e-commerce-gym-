@@ -25,7 +25,7 @@ type Props = {
 }
 
 const WEIGHT_STEP_G = 100
-const MIN_ITEM_WEIGHT_G = 1000
+const MIN_ITEM_WEIGHT_G = 500
 
 type AnimState = "idle" | "ripple" | "success"
 
@@ -54,7 +54,13 @@ export default function BundleCard({ product, onAdd }: Props) {
 
   const unitPrice = getUnitPriceForVariant(product, variantId)
   const currencyCode = getCurrencyCodeForVariant(product, variantId)
-  const { calories: totalCalories, price: totalPrice } = calculateProductTotals({
+  const {
+    calories: totalCalories,
+    carbs: totalCarbs,
+    fat: totalFat,
+    protein: totalProtein,
+    price: totalPrice,
+  } = calculateProductTotals({
     product,
     quantity,
     variantId,
@@ -156,7 +162,7 @@ export default function BundleCard({ product, onAdd }: Props) {
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-gray-400 mt-1">
+          <div className="flex items-center justify-between text-[11px] text-gray-500 mt-1">
             <span>
               {Math.round(nutritionPer100g.calories)} cal/100g
             </span>
@@ -180,7 +186,7 @@ export default function BundleCard({ product, onAdd }: Props) {
           >
             <span className="font-medium text-gray-700">{value}{unit}</span> {label}
           </span>
-        ))}
+        ))} <span className="text-[13px] text-gray-600">/100g</span>
       </div>
 
       {/* Quantity input */}
@@ -224,9 +230,14 @@ export default function BundleCard({ product, onAdd }: Props) {
       </div>
 
       {/* Totals row */}
-      <div className="flex items-center justify-between text-xs text-gray-400 px-0.5">
-        <span>{Math.round(totalCalories)} cal total</span>
-        <span className="font-semibold text-gray-700 text-sm">
+      <div className="flex items-center justify-between gap-2 text-xs text-gray-400 px-0.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span>{Math.round(totalCalories)} cal</span>
+          <span>{Math.round(totalCarbs)}g carbs</span>
+          <span>{Math.round(totalFat)}g fat</span>
+          <span>{Math.round(totalProtein)}g protein</span> Total
+        </div>
+        <span className="font-semibold text-gray-700 text-sm shrink-0">
           {convertToLocale({ amount: totalPrice, currency_code: currencyCode })}
         </span>
       </div>

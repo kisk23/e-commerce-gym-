@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { useParams, useRouter } from "next/navigation"
 import { clx } from "@medusajs/ui"
 import { Fire, ShoppingBag, ShoppingCart } from "@medusajs/icons"
 import { StoreBundle } from "@lib/types/bundle"
@@ -24,6 +25,8 @@ export default function BundleView({
   onAddToCart,
   isAdding = false,
 }: Props) {
+  const router = useRouter()
+  const countryCode = useParams()?.countryCode as string | undefined
   const title = bundle.title
   const subtitle = bundle.description || "Fresh and nutritious"
 
@@ -52,6 +55,7 @@ export default function BundleView({
   const includes =
     bundle.items?.map((i) => ({
       product_title: i.product_title,
+      product_handle: i.product_handle,
       weight: i.weight,
       calories: i.calories,
       carbs: i.carbs,
@@ -201,27 +205,46 @@ export default function BundleView({
             <div>
               <p className="text-sm text-gray-500 mb-2">Includes:</p>
               <div className="flex flex-wrap gap-5">
-                {includes.map((item, idx) => (
-                  <div key={idx} className="flex flex-col gap-2 ">
-                    <span className="text-sm font-semibold border border-gray-200 rounded-full px-3 py-1">
-                      {item.product_title} ({item.weight}g)
-                    </span>
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="px-3 py-1 rounded-full bg-orange-50">
-                        {item.calories} cal
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-blue-50">
-                        {item.carbs}g carbs
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-yellow-50">
-                        {item.fat}g fat
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-green-50">
-                        {item.protein}g protein
-                      </span>
+                {includes.map((item, idx) => {
+                  const productHref =
+                    item.product_handle && countryCode
+                      ? `/${countryCode}/products/${item.product_handle}`
+                      : null
+
+                  return (
+                    <div key={idx} className="flex flex-col gap-2 ">
+                      {productHref ? (
+                        <button
+                          type="button"
+                          role="link"
+                          aria-label={`View ${item.product_title}`}
+                          onClick={() => router.push(productHref)}
+                          className="w-fit text-left text-sm font-semibold border border-gray-200 rounded-full px-3 py-1 cursor-pointer hover:text-primary hover:border-primary transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+                        >
+                          {item.product_title} ({item.weight}g)
+                        </button>
+                      ) : (
+                        <span className="w-fit text-sm font-semibold border border-gray-200 rounded-full px-3 py-1">
+                          {item.product_title} ({item.weight}g)
+                        </span>
+                      )}
+                      <div className="flex flex-wrap gap-2 text-xs">
+                        <span className="px-3 py-1 rounded-full bg-orange-50">
+                          {item.calories} cal
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-blue-50">
+                          {item.carbs}g carbs
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-yellow-50">
+                          {item.fat}g fat
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-green-50">
+                          {item.protein}g protein
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
           )}

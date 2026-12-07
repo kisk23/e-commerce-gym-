@@ -76,7 +76,14 @@ function BundleRecommenderContent({
         <div className="mb-6">
           <button
             onClick={resetSelection}
-            className="inline-flex items-center gap-2 text-sm text-ui-fg-subtle hover:text-ui-fg-base transition-colors mb-4"
+            className="inline-flex items-center gap-2 px-10 py-3 mb-4 justify-center
+    text-sm font-semibold text-[#213C02]
+    bg-[#213C02]/10 border border-[#213C02]/20
+    rounded-lg shadow-sm
+    hover:bg-[#213C02]/15 hover:border-[#213C02]/40
+    hover:shadow-md
+    active:scale-[0.98]
+    transition-all duration-200"
           >
             <svg
               className="w-4 h-4"
@@ -131,10 +138,11 @@ function BundleRecommenderContent({
 
             {recommendedBundles.length < bundles.length && (
               <div className="mt-8 text-center p-6 bg-gradient-to-br from-secondary/80 via-secondary/60 to-secondary/20 rounded-lg">
-                <p className="text- mb-3">
-                  Looking for something else?
-                </p>
-                <LocalizedClientLink href="/bundles" className="bg-primary hover:bg-primary/80 py-2 px-4 text-white/90 rounded-lg">
+                <p className="text- mb-3">Looking for something else?</p>
+                <LocalizedClientLink
+                  href="/bundles"
+                  className="bg-primary hover:bg-primary/80 py-2 px-4 text-white/90 rounded-lg"
+                >
                   View All Bundles
                 </LocalizedClientLink>
               </div>

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react"
 
-type FitnessGoal = "bulk" | "cut" | "maintenance" | "performance" | "general" | null
+type FitnessGoal = "bulk" | "cut" | "performance" | "family essentials" | null
 
 type FitnessGoalContextType = {
   selectedGoal: FitnessGoal

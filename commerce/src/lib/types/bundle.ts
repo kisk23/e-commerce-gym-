@@ -2,6 +2,7 @@ export type StoreBundleItem = {
   id: string
   product_id: string
   product_title: string
+  product_handle?: string | null
   variant_id: string
   variant_title: string
   quantity: number

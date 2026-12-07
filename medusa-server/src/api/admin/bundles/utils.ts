@@ -186,7 +186,7 @@ export const normalizeBundleInput = (
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "Bundle title is required")
   }
 
-  if (!Number.isFinite(discountPercentage) || discountPercentage <= 0 || discountPercentage >= 100) {
+  if (!Number.isFinite(discountPercentage) || discountPercentage < 0 || discountPercentage > 100) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
       "Discount percentage must be a number between 0 and 100"

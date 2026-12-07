@@ -26,8 +26,8 @@ type ProductActionsProps = {
 }
 
 const WEIGHT_STEP_G = 100
-const DEFAULT_WEIGHT_G = 1000
-const MIN_BUNDLE_WEIGHT_G = 1000
+const DEFAULT_WEIGHT_G = 500
+const MIN_BUNDLE_WEIGHT_G = 500
 const MIN_BUNDLE_UNITS = Math.round(MIN_BUNDLE_WEIGHT_G / WEIGHT_STEP_G)
 
 const optionsAsKeymap = (

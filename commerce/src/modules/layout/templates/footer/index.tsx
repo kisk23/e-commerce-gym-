@@ -104,6 +104,7 @@ export default async function Footer() {
                     className="cursor-pointer"
                     href={`https://www.instagram.com/elvaruae`}
                     data-testid="category-link"
+                    target="_blank"
                   >
                     <Image
                       src="/insta.svg"
@@ -119,6 +120,7 @@ export default async function Footer() {
                     className="cursor-pointer"
                     href={`https://www.tiktok.com/@elvaruae`}
                     data-testid="category-link"
+                    target="_blank"
                   >
                     <Image
                       src="/tiktok.svg"

@@ -630,21 +630,21 @@ const BundlesPage = () => {
           >
             <option value="bulk">Bulk</option>
             <option value="cut">Cut</option>
-            <option value="maintenance">Maintenance</option>
             <option value="performance">Performance</option>
-            <option value="general">General</option>
+            <option value="family essentials">Family Essentials</option>
+            <option value="special">Special</option>
           </select>
           <div className="flex flex-col gap-1">
             <label className="text-xs text-ui-fg-subtle">
-              Discount Percentage (1-99%)
+              Discount Percentage (0-100%)
             </label>
             <input
               type="number"
-              min={1}
-              max={99}
+              min={0}
+              max={100}
               value={discountPercentage}
               onChange={(event) =>
-                setDiscountPercentage(Math.max(1, Math.min(99, Number(event.target.value) || 1)))
+                setDiscountPercentage(Math.max(0, Math.min(100, Number(event.target.value) || 0)))
               }
               className="rounded-md border border-ui-border-base px-3 py-2"
             />
@@ -875,7 +875,7 @@ const BundlesPage = () => {
                         Discount: {bundle.discount_percentage}% - {bundle.items?.length || 0} items
                       </p>
                       <p className="text-ui-fg-subtle text-sm">
-                        Type: {bundle.bundle_type || "general"} · Weight: {bundle.total_weight}g ·
+                        Type: {bundle.bundle_type || "family essentials"} · Weight: {bundle.total_weight}g ·
                         Calories: {bundle.total_calories} · P: {bundle.total_protein}g · C:{" "}
                         {bundle.total_carbs}g · F: {bundle.total_fat}g
                       </p>

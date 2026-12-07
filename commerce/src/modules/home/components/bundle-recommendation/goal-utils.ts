@@ -22,18 +22,18 @@ const goalMetadata: Record<string, Omit<GoalOption, "id">> = {
       "Reduce body fat while maintaining muscle with controlled calories",
     icon: "🔥",
   },
-  maintenance: {
-    title: "Maintain Weight",
-    description: "Keep your current physique with balanced nutrition",
-    icon: "⚖️",
-  },
+  // maintenance: {
+  //   title: "Maintain Weight",
+  //   description: "Keep your current physique with balanced nutrition",
+  //   icon: "⚖️",
+  // },
   performance: {
     title: "Athletic Performance",
     description: "Optimize energy and recovery for peak performance",
     icon: "🏃",
   },
-  general: {
-    title: "General Health",
+  "family essentials": {
+    title: "Family Essentials",
     description: "Healthy, balanced meals for overall wellness",
     icon: "🥗",
   },
@@ -65,7 +65,6 @@ function generateFallbackMetadata(bundleType: string): Omit<GoalOption, "id"> {
     .split(" ")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(" ")
-  
   return {
     title: capitalized,
     description: `Recommended bundles for ${capitalized.toLowerCase()}`,

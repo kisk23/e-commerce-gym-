@@ -35,7 +35,11 @@ export default async function Home(props: {
   return (
     <>
       <Hero />
-      <FreshPopular collection={null} region={region} />
+      <FreshPopular
+        bundles={bundles}
+        region={region}
+        countryCode={params.countryCode}
+      />
       <BundleRecommender
         bundles={bundles}
         countryCode={params.countryCode}

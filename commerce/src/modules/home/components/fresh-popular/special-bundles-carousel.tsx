@@ -25,8 +25,6 @@ export default function SpecialBundlesCarousel({
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     loop: true,
-    slidesToScroll: 1,
-  containScroll: false,
   })
 
   const [canScrollPrev, setCanScrollPrev] = useState(false)
@@ -89,21 +87,21 @@ export default function SpecialBundlesCarousel({
     handleEmblaPointerUp,
   ])
 
- useEffect(() => {
-  if (!emblaApi || isPaused || scrollSnaps.length <= 1) {
-    return
-  }
-
-  const intervalId = setInterval(() => {
-    if (emblaApi.canScrollNext()) {
-      emblaApi.scrollNext()
-    } else {
-      emblaApi.scrollTo(0)
+  useEffect(() => {
+    if (!emblaApi || isPaused || scrollSnaps.length <= 1) {
+      return
     }
-  }, AUTOPLAY_INTERVAL_MS)
 
-  return () => clearInterval(intervalId)
-}, [emblaApi, isPaused, scrollSnaps.length])
+    const intervalId = setInterval(() => {
+      if (emblaApi.canScrollNext()) {
+        emblaApi.scrollNext()
+      } else {
+        emblaApi.scrollTo(0)
+      }
+    }, AUTOPLAY_INTERVAL_MS)
+
+    return () => clearInterval(intervalId)
+  }, [emblaApi, isPaused, scrollSnaps.length])
 
   const onAddBundle = async (bundleId: string) => {
     setIsAddingId(bundleId)
@@ -209,11 +207,13 @@ export default function SpecialBundlesCarousel({
                 key={bundle.id}
                 className="flex-[0_0_83.333%] sm:flex-[0_0_75%] md:flex-[0_0_50%] xl:flex-[0_0_33.333333%] min-w-0 pl-4 sm:pl-6 flex"
               >
-                <BundleView
-                  bundle={bundle}
-                  onAddToCart={() => onAddBundle(bundle.id)}
-                  isAdding={isAddingId === bundle.id}
-                />
+                <div className="w-full min-w-0 [&>[data-testid=bundle-view]]:mx-0">
+                  <BundleView
+                    bundle={bundle}
+                    onAddToCart={() => onAddBundle(bundle.id)}
+                    isAdding={isAddingId === bundle.id}
+                  />
+                </div>
               </div>
             ))}
           </div>

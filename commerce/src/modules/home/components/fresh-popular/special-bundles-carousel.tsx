@@ -119,22 +119,6 @@ export default function SpecialBundlesCarousel({
       setIsAddingId(null)
     }
   }
-  useEffect(() => {
-  if (!emblaApi) return
-
-  const engine = emblaApi.internalEngine()
-
-  console.log("Embla loop diagnostics:", {
-    requestedLoop: true,
-    actualLoop: engine.options.loop,
-    slideCount: emblaApi.slideNodes().length,
-    loopPoints: engine.slideLooper.loopPoints.length,
-    viewportWidth: emblaApi.containerNode().clientWidth,
-    slideWidths: emblaApi.slideNodes().map(
-      (slide) => slide.getBoundingClientRect().width
-    ),
-  })
-}, [emblaApi])
 
   return (
     <div

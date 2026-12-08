@@ -89,19 +89,21 @@ export default function SpecialBundlesCarousel({
     handleEmblaPointerUp,
   ])
 
-  useEffect(() => {
-    if (!emblaApi || isPaused || scrollSnaps.length <= 1) {
-      return
-    }
+ useEffect(() => {
+  if (!emblaApi || isPaused || scrollSnaps.length <= 1) {
+    return
+  }
 
-    const intervalId = setInterval(() => {
+  const intervalId = setInterval(() => {
+    if (emblaApi.canScrollNext()) {
       emblaApi.scrollNext()
-    }, AUTOPLAY_INTERVAL_MS)
-
-    return () => {
-      clearInterval(intervalId)
+    } else {
+      emblaApi.scrollTo(0)
     }
-  }, [emblaApi, isPaused, scrollSnaps.length])
+  }, AUTOPLAY_INTERVAL_MS)
+
+  return () => clearInterval(intervalId)
+}, [emblaApi, isPaused, scrollSnaps.length])
 
   const onAddBundle = async (bundleId: string) => {
     setIsAddingId(bundleId)

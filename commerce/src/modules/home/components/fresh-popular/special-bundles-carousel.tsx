@@ -119,6 +119,22 @@ export default function SpecialBundlesCarousel({
       setIsAddingId(null)
     }
   }
+  useEffect(() => {
+  if (!emblaApi) return
+
+  const engine = emblaApi.internalEngine()
+
+  console.log("Embla loop diagnostics:", {
+    requestedLoop: true,
+    actualLoop: engine.options.loop,
+    slideCount: emblaApi.slideNodes().length,
+    loopPoints: engine.slideLooper.loopPoints.length,
+    viewportWidth: emblaApi.containerNode().clientWidth,
+    slideWidths: emblaApi.slideNodes().map(
+      (slide) => slide.getBoundingClientRect().width
+    ),
+  })
+}, [emblaApi])
 
   return (
     <div
@@ -207,12 +223,14 @@ export default function SpecialBundlesCarousel({
                 key={bundle.id}
                 className="flex-[0_0_83.333%] sm:flex-[0_0_75%] md:flex-[0_0_50%] xl:flex-[0_0_33.333333%] min-w-0 pl-4 sm:pl-6 flex"
               >
-                <div className="w-full min-w-0 [&>[data-testid=bundle-view]]:mx-0">
-                  <BundleView
-                    bundle={bundle}
-                    onAddToCart={() => onAddBundle(bundle.id)}
-                    isAdding={isAddingId === bundle.id}
-                  />
+                <div className="w-full min-w-0 flex">
+                  <div className="w-full min-w-0">
+                    <BundleView
+                      bundle={bundle}
+                      onAddToCart={() => onAddBundle(bundle.id)}
+                      isAdding={isAddingId === bundle.id}
+                    />
+                  </div>
                 </div>
               </div>
             ))}

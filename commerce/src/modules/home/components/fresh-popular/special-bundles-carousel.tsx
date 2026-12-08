@@ -203,7 +203,7 @@ export default function SpecialBundlesCarousel({
             {bundles.map((bundle) => (
               <div
                 key={bundle.id}
-                className="flex-[0_0_83.333%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333333%] xl:flex-[0_0_25%] min-w-0 pl-4 sm:pl-6 flex"
+                className="flex-[0_0_83.333%] sm:flex-[0_0_75%] md:flex-[0_0_50%] xl:flex-[0_0_33.333333%] min-w-0 pl-4 sm:pl-6 flex"
               >
                 <BundleView
                   bundle={bundle}

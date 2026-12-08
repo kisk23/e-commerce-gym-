@@ -25,6 +25,8 @@ export default function SpecialBundlesCarousel({
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     loop: true,
+    slidesToScroll: 1,
+  containScroll: false,
   })
 
   const [canScrollPrev, setCanScrollPrev] = useState(false)

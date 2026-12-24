@@ -2,6 +2,8 @@
 
 import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
+import { dateOfBirthPayload } from "@lib/util/date-of-birth"
+import { saveDateOfBirth } from "./date-of-birth"
 import { HttpTypes } from "@medusajs/types"
 import { revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
@@ -191,6 +193,15 @@ export async function signup(
       headers
     )
 
+    const dateOfBirth = dateOfBirthPayload(
+      formData.get("dob_consent") === "on",
+      formData.get("date_of_birth")?.toString() || ""
+    )
+    // The account exists by now, so a failure here must not fail the signup.
+    const dateOfBirthFailed = dateOfBirth
+      ? !(await saveDateOfBirth(dateOfBirth.date_of_birth)).ok
+      : false
+
     if (verificationRedirect) {
       await resendVerificationEmail(verificationRedirect).catch(() => null)
     }
@@ -203,7 +214,10 @@ export async function signup(
     return {
       type: "success",
       message:
-        "Account created. Check your email and verify it before signing in.",
+        "Account created. Check your email and verify it before signing in." +
+        (dateOfBirthFailed
+          ? " Your date of birth was not saved; add it from your profile."
+          : ""),
     }
   } catch (error: any) {
     await removeAuthToken().catch(() => {})

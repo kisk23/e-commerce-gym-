@@ -3,6 +3,7 @@
 import { HttpTypes } from "@medusajs/types"
 import { createContext, useContext, useEffect, useMemo, useState } from "react"
 import { BundleSelectionItem } from "../utils/bundle-calculations"
+import { toSafeWeight } from "../utils/weight"
 
 type AddBundleItemInput = {
   product: HttpTypes.StoreProduct
@@ -22,20 +23,7 @@ const BundleContext = createContext<BundleContextValue | null>(null)
 
 const toBundleItemKey = (productId: string, variantId: string) =>
   `${productId}:${variantId}`
-const WEIGHT_STEP_G = 100
-const MIN_ITEM_WEIGHT_G = 500
 const BUNDLE_STORAGE_KEY = "custom_bundle_items_v1"
-
-const toSafeWeight = (value: number) => {
-  const parsed = Number(value)
-
-  if (!Number.isFinite(parsed)) {
-    return MIN_ITEM_WEIGHT_G
-  }
-
-  const roundedToStep = Math.round(parsed / WEIGHT_STEP_G) * WEIGHT_STEP_G
-  return Math.max(MIN_ITEM_WEIGHT_G, roundedToStep)
-}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object"

@@ -1,6 +1,7 @@
 import { retrieveOrder } from "@lib/data/orders"
 import OrderCompletedTemplate from "@modules/order/templates/order-completed-template"
 import SubscriptionCompletedTemplate from "@modules/order/templates/subscription-completed-template"
+import WeeklyCompletedTemplate from "@modules/order/templates/weekly-completed-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -30,6 +31,10 @@ export default async function OrderConfirmedPage(props: Props) {
 
   if (!order) {
     return notFound()
+  }
+
+  if (order.items?.some((item) => item.metadata?.weekly_subscription_purchase)) {
+    return <WeeklyCompletedTemplate displayId={order.display_id} />
   }
 
   if (isSubscriptionPlanOrder(order)) {

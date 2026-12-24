@@ -4,6 +4,7 @@ import Image from "next/image"
 import { useParams, useRouter } from "next/navigation"
 import { clx } from "@medusajs/ui"
 import { Fire, ShoppingBag, ShoppingCart } from "@medusajs/icons"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { StoreBundle } from "@lib/types/bundle"
 import { convertToLocale } from "@lib/util/money"
 import {
@@ -248,6 +249,14 @@ export default function BundleView({
               </div>
             </div>
           )}
+
+          <LocalizedClientLink
+            href={`/subscribe?bundle=${bundle.id}`}
+            className="text-sm font-semibold text-primary underline w-fit"
+            data-testid="subscribe-bundle"
+          >
+            Subscribe weekly
+          </LocalizedClientLink>
 
           <div className="border-t border-gray-100" />
         </div>

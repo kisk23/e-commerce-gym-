@@ -1,6 +1,7 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
+import DateOfBirthFields from "@modules/account/components/date-of-birth/fields"
 import Input from "@modules/common/components/input"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -16,6 +17,8 @@ type Props = {
 const Register = ({ setCurrentView, redirectTo }: Props) => {
   const [message, formAction] = useActionState(signup, null)
   const isSuccess = message?.type === "success"
+  const [dobConsent, setDobConsent] = useState(false)
+  const [dob, setDob] = useState("")
 
   return (
     <div
@@ -61,6 +64,18 @@ const Register = ({ setCurrentView, redirectTo }: Props) => {
             type="tel"
             autoComplete="tel"
             data-testid="phone-input"
+          />
+          <DateOfBirthFields
+            consent={dobConsent}
+            date={dob}
+            onConsentChange={(next) => {
+              setDobConsent(next)
+
+              if (!next) {
+                setDob("")
+              }
+            }}
+            onDateChange={setDob}
           />
           <Input
             label="Password"

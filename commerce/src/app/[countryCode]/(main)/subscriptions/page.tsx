@@ -1,5 +1,8 @@
 import { Metadata } from "next"
 
+import { listWeeklyPlans } from "@lib/data/weekly-subscriptions"
+import { legacySubscriptionsEnabled } from "@lib/util/features"
+import WeeklyPlansOverview from "@modules/weekly-subscription/components/weekly-plans-overview"
 import { retrieveCustomer } from "@lib/data/customer"
 import { retrieveCartWithCache } from "@lib/data/cart"
 import {
@@ -10,10 +13,14 @@ import Subscriptions from "@modules/account/components/subscriptions"
 
 export const metadata: Metadata = {
   title: "Subscriptions",
-  description: "Choose a prepaid plan and save on every order.",
+  description: "Subscribe and save.",
 }
 
 export default async function SubscriptionsPage() {
+  if (!legacySubscriptionsEnabled()) {
+    return <WeeklyPlansOverview plans={await listWeeklyPlans()} />
+  }
+
   const [plans, customer, cart] = await Promise.all([
     listSubscriptionPlans(),
     retrieveCustomer(),

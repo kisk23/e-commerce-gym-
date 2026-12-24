@@ -179,6 +179,7 @@ Browser (B2C & B2B)
 - **No standalone product checkout on PDP:** `ProductActions` and `MobileActions` (`commerce/src/modules/products/components/product-actions/`) only expose **"Add to Bundle"**, feeding into `BundleContext` (`localStorage["custom_bundle_items_v1"]`), shared across `/bundles/create`, `/bundles/custom`, and `/products/[handle]`.
 - **Weight & pricing rules:**
   - Minimum weight per item: **`500g`** (`MIN_ITEM_WEIGHT_G = 500`, `MIN_ITEM_UNITS = 5`), stepping by **`100g`** (`WEIGHT_STEP_G = 100`). Re-adding an existing `productId:variantId` merges weights additively.
+  - **Where the minimum applies:** the 500g minimum per custom item is a storefront rule (builder, `BundleContext`, product page). The backend stores quantities in 100g units and accepts any whole number of units `>= 1` (100g). This is by design. Nutrition is calculated as units × 100g.
   - No maximum item count or weight enforced. `BundleSummary` displays a non-blocking `2000 cal` progress bar and fixed title `"My Custom Bundle"` (no title input rendered).
   - No custom bundle discount is applied (`bundle_discount_percentage: 0`).
   - Submission sends `{ title, items: [{ variant_id, quantity }] }` (where `quantity = Math.max(5, Math.round(weightG / 100))`) to `POST /store/carts/:id/line-item-bundles`, creating line items tagged `bundle_id: "custom_<operationId>"` and `bundle_type: "custom"`, then clears `BundleContext`.
@@ -491,5 +492,5 @@ Every item below was verified directly in source code:
 ### Assumptions Requiring Confirmation Before Major Changes
 1. **Whole-unit vs. fractional AED discount rounding:** Confirm whether rounding bundle and subscription discounts to whole integer AED (`Math.round`) is an intentional business rule or an oversight.
 2. **Additive vs. compounded discount stacking:** Confirm whether a customer with a 10% subscription buying a 15% curated bundle should receive `25%` off base price (current additive behavior) or compounded `23.5%`.
-3. **Custom bundle minimum (`500g`):** Confirm `500g` is the intended permanent floor across PDP and custom builder, and whether `cart/components/item/index.tsx` and `ProductTemplate` (`unitPrice / kg`) should be aligned to `100g` pricing units.
+3. **Cart pricing units:** Confirm whether `cart/components/item/index.tsx` and `ProductTemplate` (`unitPrice / kg`) should be aligned to `100g` pricing units. (The custom bundle minimum is settled: see 5.2.)
 4. **S3 bucket ACL vs. bucket policy:** `migrate-local-images-to-s3.ts` attempts `ACL: "public-read"` with a warning fallback for Object Ownership buckets; confirm production S3 bucket policy configuration before modifying upload/cleanup code.

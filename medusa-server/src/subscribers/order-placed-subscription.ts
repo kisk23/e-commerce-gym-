@@ -13,6 +13,8 @@ import {
   isSubscriptionPlanLineItem
 } from "../modules/subscription/utils/cart-discount"
 
+import { isWeeklyOrder } from "../weekly-subscriptions/activate"
+
 type OrderPlacedData = {
   id: string
 }
@@ -102,6 +104,11 @@ export default async function activateSubscriptionOnOrder({
     return
   }
 
+  // Weekly orders must never activate a monthly plan left pending earlier.
+  if (await isWeeklyOrder(container, orderId)) {
+    return
+  }
+
   const customer = await customerModuleService.retrieveCustomer(customerId)
   const orderMetadata = (order.metadata || {}) as Record<string, unknown>
   const customerMetadata = (customer.metadata || {}) as Record<string, unknown>
@@ -171,32 +178,41 @@ export default async function activateSubscriptionOnOrder({
   const recipient = forcedRecipient || order.email
 
   if (recipient && result.subscription) {
-    await notificationModuleService.createNotifications({
-      to: recipient,
-      channel: "email",
-      template: "subscription-activated",
-      data: {
-        email: recipient,
-        original_email: order.email,
-        order_id: order.id,
-        display_id: order.display_id,
-        action: result.action,
-        subscription_id: result.subscription.id,
-        plan_title: result.subscription.plan_title,
-        duration_months: result.subscription.duration_months,
-        discount_percentage: result.subscription.discount_percentage,
-        starts_at: result.subscription.starts_at,
-        ends_at: result.subscription.ends_at,
-        pricing_segments: result.subscription.pricing_segments,
-        price_amount: Number(plan.price_amount || 0),
-        currency_code: order.currency_code,
-        items: toEmailItems(order.items)
-      },
-      trigger_type: "subscription.activated",
-      resource_id: result.subscription.id,
-      resource_type: "customer_subscription",
-      receiver_id: customerId
-    })
+    // A mail failure must not stop the cart discount sync below.
+    try {
+      await notificationModuleService.createNotifications({
+        to: recipient,
+        channel: "email",
+        template: "subscription-activated",
+        data: {
+          email: recipient,
+          original_email: order.email,
+          order_id: order.id,
+          display_id: order.display_id,
+          action: result.action,
+          subscription_id: result.subscription.id,
+          plan_title: result.subscription.plan_title,
+          duration_months: result.subscription.duration_months,
+          discount_percentage: result.subscription.discount_percentage,
+          starts_at: result.subscription.starts_at,
+          ends_at: result.subscription.ends_at,
+          pricing_segments: result.subscription.pricing_segments,
+          price_amount: Number(plan.price_amount || 0),
+          currency_code: order.currency_code,
+          items: toEmailItems(order.items)
+        },
+        trigger_type: "subscription.activated",
+        resource_id: result.subscription.id,
+        resource_type: "customer_subscription",
+        receiver_id: customerId
+      })
+    } catch (error) {
+      logger.warn(
+        `[subscriptions] Activation email failed for order ${orderId}: ${
+          (error as Error).message
+        }`
+      )
+    }
   }
 
   // Ensure the newly activated plan discount is reflected on all open carts

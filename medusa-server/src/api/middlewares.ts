@@ -217,6 +217,11 @@ export default defineMiddlewares({
       middlewares: [authenticate("customer", ["session", "bearer"])],
     },
     {
+      matcher: "/store/subscriptions",
+      method: ["GET", "POST"],
+      middlewares: [authenticate("customer", ["session", "bearer"])],
+    },
+    {
       matcher: "/store/customers/me/subscriptions/*",
       middlewares: [authenticate("customer", ["session", "bearer"])],
     },

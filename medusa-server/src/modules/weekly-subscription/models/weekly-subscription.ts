@@ -15,10 +15,27 @@ export const WeeklySubscription = model
     status: model.enum([...SUBSCRIPTION_STATUSES]).default("pending"),
     // Calendar date, YYYY-MM-DD
     start_date: model.text(),
+    checkout_id: model.text(),
+    order_id: model.text(),
+    bundle_id: model.text().nullable(),
+    bundle_title: model.text(),
+    delivery_address: model.json(),
+    currency_code: model.text(),
+    // Price breakdown agreed at checkout.
+    pricing: model.json(),
     deliveries: model.hasMany(() => WeeklyDelivery, {
       mappedBy: "subscription",
     }),
   })
+  // One subscription per checkout, however often order.placed is delivered.
+  .indexes([
+    {
+      name: "IDX_weekly_subscription_checkout_unique",
+      on: ["checkout_id"],
+      unique: true,
+      where: "deleted_at IS NULL",
+    },
+  ])
   .checks([
     {
       name: "weekly_subscription_number_of_weeks_check",

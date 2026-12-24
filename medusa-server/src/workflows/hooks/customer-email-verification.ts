@@ -22,13 +22,24 @@ createCustomersWorkflow.hooks.customersCreated(
         continue
       }
 
-      await sendVerificationEmail({
-        container,
-        customerId: customer.id,
-        email: customer.email,
-        firstName: customer.first_name,
-        token,
-      })
+      // A mail outage must not roll back the signup. Login resends the link.
+      try {
+        await sendVerificationEmail({
+          container,
+          customerId: customer.id,
+          email: customer.email,
+          firstName: customer.first_name,
+          token,
+        })
+      } catch (error) {
+        container
+          .resolve("logger")
+          .error(
+            `Verification email failed for customer ${customer.id}: ${
+              (error as Error).message
+            }`
+          )
+      }
     }
   }
 )

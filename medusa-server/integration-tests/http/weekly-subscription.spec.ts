@@ -544,6 +544,73 @@ medusaIntegrationTestRunner({
           (await weekly().retrieveWeeklySubscription(subscription.id)).status
         ).toBe("completed")
       })
+
+      it("lets an admin cancel a subscription and its remaining open deliveries", async () => {
+        const customer = await newCustomer("0501234567")
+        const { data } = await subscribe(customer.headers)
+        await pay(data.cart_id, customer.headers)
+        const [subscription] = await waitForSubscriptions(1)
+
+        expect(
+          (
+            await failure(
+              api.post(`/admin/weekly-subscriptions/${subscription.id}`, {
+                status: "cancelled",
+              })
+            )
+          ).status
+        ).toBe(401)
+
+        expect(
+          (
+            await failure(
+              api.post(
+                `/admin/weekly-subscriptions/${subscription.id}`,
+                { status: "active" },
+                { headers: admin }
+              )
+            )
+          ).status
+        ).toBe(400)
+
+        const first = subscription.deliveries.find(
+          (d: any) => d.week_number === 1
+        )
+        await api.post(
+          `/admin/weekly-deliveries/${first.id}`,
+          { status: "delivered" },
+          { headers: admin }
+        )
+
+        const cancelled = await api.post(
+          `/admin/weekly-subscriptions/${subscription.id}`,
+          { status: "cancelled" },
+          { headers: admin }
+        )
+
+        expect(cancelled.data.subscription.status).toBe("cancelled")
+        expect(cancelled.data.cancelled_deliveries).toBe(3)
+
+        const deliveries = await weekly().listWeeklyDeliveries(
+          { subscription_id: subscription.id },
+          { order: { week_number: "ASC" } }
+        )
+        expect(deliveries.map((d: any) => d.status)).toEqual([
+          "delivered",
+          "cancelled",
+          "cancelled",
+          "cancelled",
+        ])
+
+        const subscribers = await api.get("/admin/weekly-subscriptions", {
+          headers: admin,
+        })
+        expect(subscribers.data.subscribers[0]).toMatchObject({
+          id: subscription.id,
+          status: "cancelled",
+          weeks_left: 0,
+        })
+      })
     })
   },
 })

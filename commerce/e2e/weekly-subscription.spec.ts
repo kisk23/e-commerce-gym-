@@ -155,6 +155,9 @@ test("subscribes to a curated bundle and keeps the shopping cart", async ({
       timeout: 2_000,
     })
   }).toPass({ timeout: 30_000 })
+  const supportNotice = page.getByTestId("weekly-cancel-support").first()
+  await expect(supportNotice).toBeVisible()
+  await expect(supportNotice.locator('a[href^="mailto:info@elvardubai.com"]')).toBeVisible()
 })
 
 test("subscribes to a custom bundle up to the price breakdown", async ({

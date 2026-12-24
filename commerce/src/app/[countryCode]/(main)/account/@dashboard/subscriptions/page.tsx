@@ -58,6 +58,23 @@ export default async function AccountSubscriptions() {
                   </li>
                 ))}
               </ul>
+              {subscription.status !== "cancelled" && (
+                <p
+                  className="mt-4 pt-3 border-t text-small-regular text-gray-500"
+                  data-testid="weekly-cancel-support"
+                >
+                  To cancel this subscription or request a refund, please email{" "}
+                  <a
+                    href={`mailto:info@elvardubai.com?subject=${encodeURIComponent(
+                      `Weekly Subscription Cancellation / Refund (${subscription.id})`
+                    )}`}
+                    className="underline text-primary"
+                  >
+                    info@elvardubai.com
+                  </a>
+                  .
+                </p>
+              )}
             </section>
           )
         })}

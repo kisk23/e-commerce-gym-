@@ -137,4 +137,10 @@ Hypotheses 1–3 were all disproven by direct instrumentation:
 - **Consent wording:** Confirm exact legal/privacy wording for the optional date-of-birth consent checkbox (UAE PDPL compliance) on signup and account profile.
 - **Delivery fee:** Confirm the production value for `WEEKLY_DELIVERY_FEE_AED` (currently `15` in integration/e2e fixtures) and whether it varies by emirate or stays flat across the UAE.
 - **Cut-off time:** Confirm `WEEKLY_DELIVERY_LEAD_DAYS` (default `2` days UAE time) and whether a specific daily cut-off hour (e.g. 6 PM GST) is needed for first delivery / skipping / add-ons.
-- **Refunds:** Currently skipping a week does not refund and there is no self-serve cancellation/prorated refund flow — confirm the refund policy for skipped weeks, missed deliveries, and mid-plan cancellations.
+
+## Closed decisions
+
+- **Refunds and cancellations:** Handled via support email (`info@elvardubai.com`). Customers must email support to cancel or request a refund; no self-serve cancellation or automated prorated refund flow is required.
+  - Added storefront support-email notice (`mailto:info@elvardubai.com` with subscription ID in subject) under active subscriptions in `commerce/src/app/[countryCode]/(main)/account/@dashboard/subscriptions/page.tsx`.
+  - Added admin cancellation endpoint `POST /admin/weekly-subscriptions/:id` (`{ status: "cancelled" }`) backed by `cancelWeeklySubscription` (cancels remaining open deliveries while preserving past delivered/missed/skipped weeks) and an Admin UI "Cancel subscription" button in `medusa-server/src/admin/routes/subscriptions/page.tsx`.
+  - Verified: `npx tsc --noEmit` (0 errors), `npx tsc -p src/admin/tsconfig.json --noEmit` (0 errors), `npm run test:unit` (40 passed), `npm run test:integration:http -- weekly-subscription` (11 passed), `E2E_SEEDED=true npx playwright test weekly-subscription storefront-rules --workers=1` (13 passed).

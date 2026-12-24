@@ -128,3 +128,40 @@ export const updateDelivery = async (
       : null,
   }
 }
+
+/**
+ * Cancels a weekly subscription and any remaining open deliveries.
+ * Past delivered, missed, or skipped weeks keep their existing state.
+ */
+export const cancelWeeklySubscription = async (
+  container: any,
+  id: string
+) => {
+  const weekly = container.resolve(WEEKLY_SUBSCRIPTION_MODULE)
+  const current = await weekly.retrieveWeeklySubscription(id)
+  const deliveries = await weekly.listWeeklyDeliveries(
+    { subscription_id: current.id },
+    { take: Math.max(100, Number(current.number_of_weeks) || 100) }
+  )
+  const openDeliveries = deliveries.filter(isDeliveryOpen)
+
+  for (const delivery of openDeliveries) {
+    await weekly.updateWeeklyDeliveries({
+      id: delivery.id,
+      status: "cancelled",
+    })
+  }
+
+  const subscription =
+    current.status === "cancelled"
+      ? current
+      : await weekly.updateWeeklySubscriptions({
+          id: current.id,
+          status: "cancelled",
+        })
+
+  return {
+    subscription,
+    cancelled_deliveries: openDeliveries.length,
+  }
+}

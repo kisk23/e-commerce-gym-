@@ -159,6 +159,7 @@ const SubscriptionsPage = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [updatingDeliveryId, setUpdatingDeliveryId] = useState<string | null>(null)
+  const [cancellingSubId, setCancellingSubId] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
   const resetForm = () => {
@@ -346,6 +347,55 @@ const SubscriptionsPage = () => {
       setMessage("Could not update delivery.")
     } finally {
       setUpdatingDeliveryId(null)
+    }
+  }
+
+  const cancelSubscription = async (subscriptionId: string) => {
+    if (
+      !confirm(
+        "Cancel this subscription and all remaining scheduled deliveries?"
+      )
+    ) {
+      return
+    }
+
+    setCancellingSubId(subscriptionId)
+    setMessage(null)
+
+    try {
+      const response = await fetch(
+        `/admin/weekly-subscriptions/${subscriptionId}`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ status: "cancelled" }),
+        }
+      )
+
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          message?: string
+        } | null
+        setMessage(body?.message || "Could not cancel subscription.")
+        return
+      }
+
+      const result = (await response.json()) as {
+        cancelled_deliveries?: number
+      }
+      const count = Number(result.cancelled_deliveries || 0)
+      setMessage(
+        `Subscription cancelled (${count} remaining ${
+          count === 1 ? "delivery" : "deliveries"
+        } cancelled).`
+      )
+      await loadData()
+    } catch {
+      setMessage("Could not cancel subscription.")
+    } finally {
+      setCancellingSubId(null)
     }
   }
 
@@ -807,6 +857,7 @@ const SubscriptionsPage = () => {
                   <th className="py-2 pr-3">Delivery Day</th>
                   <th className="py-2 pr-3">Weeks Left</th>
                   <th className="py-2 pr-3">Status</th>
+                  <th className="py-2 pr-3">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -840,6 +891,22 @@ const SubscriptionsPage = () => {
                     </td>
                     <td className="py-2 pr-3">
                       {capitalize(subscriber.status)}
+                    </td>
+                    <td className="py-2 pr-3">
+                      {subscriber.status !== "cancelled" ? (
+                        <button
+                          type="button"
+                          disabled={cancellingSubId === subscriber.id}
+                          onClick={() => void cancelSubscription(subscriber.id)}
+                          className="rounded-md border border-red-300 text-red-700 hover:bg-red-50 px-2.5 py-1 text-xs font-medium disabled:opacity-50"
+                        >
+                          {cancellingSubId === subscriber.id
+                            ? "Cancelling..."
+                            : "Cancel subscription"}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-ui-fg-subtle">-</span>
+                      )}
                     </td>
                   </tr>
                 ))}

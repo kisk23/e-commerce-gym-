@@ -116,13 +116,10 @@ export async function POST(
     },
   })
 
-  const customer = await customerModuleService.retrieveCustomer(customerId)
-  const currentCustomerMetadata = (customer.metadata || {}) as Record<string, unknown>
   const nowIso = new Date().toISOString()
 
   await customerModuleService.updateCustomers(customerId, {
     metadata: {
-      ...currentCustomerMetadata,
       subscription_pending_plan_id: plan.id,
       subscription_pending_plan_title: plan.title,
       subscription_pending_plan_selected_at: nowIso,

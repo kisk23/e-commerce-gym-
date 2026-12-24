@@ -160,7 +160,6 @@ export default async function activateSubscriptionOnOrder({
 
   await customerModuleService.updateCustomers(customerId, {
     metadata: {
-      ...customerMetadata,
       [CUSTOMER_PENDING_METADATA_KEYS.planId]: null,
       [CUSTOMER_PENDING_METADATA_KEYS.planTitle]: null,
       [CUSTOMER_PENDING_METADATA_KEYS.selectedAt]: null,

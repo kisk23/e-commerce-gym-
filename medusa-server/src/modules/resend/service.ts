@@ -10,6 +10,7 @@ import { NewOrderEmail } from "./templates/new-order";
 import { SubscriptionActivatedEmail } from "./templates/subscription-activated";
 import { VerifyEmail } from "./templates/verify-email";
 import { ResetPasswordEmail } from "./templates/reset-password";
+import { DeliveryStatusEmail } from "./templates/delivery-status";
 
 type ResendOptions = {
   api_key: string;
@@ -28,6 +29,7 @@ enum Templates {
   SUBSCRIPTION_ACTIVATED = "subscription-activated",
   VERIFY_EMAIL = "verify-email",
   RESET_PASSWORD = "reset-password",
+  DELIVERY_STATUS = "delivery-status",
 }
 
 type TemplateContent = string | ((props: any) => ReactNode);
@@ -38,6 +40,7 @@ const templates: Record<Templates, TemplateContent> = {
   [Templates.SUBSCRIPTION_ACTIVATED]: SubscriptionActivatedEmail,
   [Templates.VERIFY_EMAIL]: VerifyEmail,
   [Templates.RESET_PASSWORD]: ResetPasswordEmail,
+  [Templates.DELIVERY_STATUS]: DeliveryStatusEmail,
 };
 
 class ResendNotificationProviderService extends AbstractNotificationProviderService {
@@ -99,6 +102,8 @@ class ResendNotificationProviderService extends AbstractNotificationProviderServ
         return "Verify your Elvar email";
       case Templates.RESET_PASSWORD:
         return "Reset your Elvar password";
+      case Templates.DELIVERY_STATUS:
+        return "Your Elvar delivery update";
       default:
         return "New Email";
     }
@@ -110,12 +115,12 @@ class ResendNotificationProviderService extends AbstractNotificationProviderServ
     const template = this.getTemplate(notification.template as Templates);
 
     if (!template) {
-      this.logger.error(
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
         `Couldn't find an email template for ${notification.template}. The valid options are ${Object.values(
           Templates,
         )}`,
       );
-      return {};
     }
 
     const commonOptions = {
@@ -142,12 +147,10 @@ class ResendNotificationProviderService extends AbstractNotificationProviderServ
     const { data, error } = await this.resendClient.emails.send(emailOptions);
 
     if (error || !data) {
-      if (error) {
-        this.logger.error("Failed to send email", error);
-      } else {
-        this.logger.error("Failed to send email: unknown error");
-      }
-      return {};
+      throw new MedusaError(
+        MedusaError.Types.UNEXPECTED_STATE,
+        `Failed to send email: ${error?.message ?? "unknown error"}`,
+      );
     }
 
     return { id: data.id };

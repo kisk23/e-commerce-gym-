@@ -9,6 +9,7 @@ import {
   listMySubscriptions,
   listSubscriptionPlans,
 } from "@lib/data/subscriptions"
+import { legacySubscriptionsEnabled } from "@lib/util/features"
 import Divider from "@modules/common/components/divider"
 import TransferRequestForm from "@modules/account/components/transfer-request-form"
 
@@ -43,11 +44,25 @@ export default async function Orders(props: {
       <div>
         <OrderOverview orders={orders} />
         <Divider className="my-12" />
-        <Subscriptions
-          plans={plans}
-          activeSubscription={mySubscriptions.active_subscription}
-        />
-        <Divider className="my-12" />
+        {legacySubscriptionsEnabled() ? (
+          <>
+            <Subscriptions
+              plans={plans}
+              activeSubscription={mySubscriptions.active_subscription}
+            />
+            <Divider className="my-12" />
+          </>
+        ) : mySubscriptions.active_subscription ? (
+          <>
+            <p data-testid="legacy-membership">
+              {mySubscriptions.active_subscription.plan_title} membership:{" "}
+              {mySubscriptions.active_subscription.discount_percentage}% off
+              until{" "}
+              {mySubscriptions.active_subscription.ends_at.slice(0, 10)}.
+            </p>
+            <Divider className="my-12" />
+          </>
+        ) : null}
         <BundleHistory orders={orders} countryCode={params.countryCode} />
         <Divider className="my-16" />
         <TransferRequestForm />

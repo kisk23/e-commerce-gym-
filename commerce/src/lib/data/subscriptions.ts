@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { legacySubscriptionsEnabled } from "@lib/util/features"
 import medusaError from "@lib/util/medusa-error"
 import { revalidateTag } from "next/cache"
 import { getAuthHeaders, getCacheTag } from "./cookies"
@@ -48,6 +49,11 @@ export const listMySubscriptions = async (): Promise<{
 }
 
 export const subscribeToPlan = async (planId: string, countryCode: string) => {
+  if (!legacySubscriptionsEnabled()) {
+    // Checked first: the steps below empty the shopping cart.
+    throw new Error("Monthly plans are no longer sold.")
+  }
+
   if (!planId) {
     throw new Error("Missing subscription plan ID")
   }

@@ -11,6 +11,7 @@ import {
   deleteS3ProductImages,
   getProductImageKeysForS3Cleanup,
 } from "../utils/s3-product-images"
+import { blockProtectedCustomerMetadata } from "./utils/protected-customer-metadata"
 
 const isProduction = process.env.NODE_ENV === "production"
 
@@ -200,6 +201,25 @@ export default defineMiddlewares({
     {
       matcher: "/admin/subscriptions/*",
       middlewares: [authenticate("user", ["session", "bearer"])],
+    },
+    {
+      matcher: "/store/customers",
+      method: ["POST"],
+      middlewares: [blockProtectedCustomerMetadata],
+    },
+    {
+      matcher: "/store/customers/me",
+      method: ["POST"],
+      middlewares: [blockProtectedCustomerMetadata],
+    },
+    {
+      matcher: "/store/customers/me/date-of-birth",
+      middlewares: [authenticate("customer", ["session", "bearer"])],
+    },
+    {
+      matcher: "/store/subscriptions",
+      method: ["GET", "POST"],
+      middlewares: [authenticate("customer", ["session", "bearer"])],
     },
     {
       matcher: "/store/customers/me/subscriptions/*",

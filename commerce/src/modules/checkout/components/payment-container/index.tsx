@@ -73,18 +73,21 @@ export const StripeCardContainer = ({
   setCardBrand,
   setError,
   setCardComplete,
+  wallets,
 }: Omit<PaymentContainerProps, "children"> & {
   setCardBrand: (_brand: string) => void
   setError: (_error: string | null) => void
   setCardComplete: (_complete: boolean) => void
+  wallets?: StripePaymentElementOptions["wallets"]
 }) => {
   const stripeReady = useContext(StripeContext)
 
   const useOptions: StripePaymentElementOptions = useMemo(() => {
     return {
       layout: "tabs",
+      ...(wallets ? { wallets } : {}),
     }
-  }, [])
+  }, [wallets])
 
   return (
     <PaymentContainer

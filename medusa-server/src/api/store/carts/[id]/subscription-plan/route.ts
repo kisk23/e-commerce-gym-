@@ -1,6 +1,7 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
 import type { ICartModuleService, ICustomerModuleService } from "@medusajs/types"
+import { assertLegacyPurchasesEnabled } from "../../../../subscriptions/legacy"
 import { SUBSCRIPTION_MODULE } from "../../../../../modules/subscription"
 import SubscriptionModuleService from "../../../../../modules/subscription/service"
 import {
@@ -47,6 +48,8 @@ export async function POST(
   if (!customerId) {
     throw new MedusaError(MedusaError.Types.UNAUTHORIZED, "Customer must be authenticated")
   }
+
+  assertLegacyPurchasesEnabled()
 
   const { id: cartId } = req.params
   const planId = toStringValue(req.body?.plan_id)
@@ -116,13 +119,10 @@ export async function POST(
     },
   })
 
-  const customer = await customerModuleService.retrieveCustomer(customerId)
-  const currentCustomerMetadata = (customer.metadata || {}) as Record<string, unknown>
   const nowIso = new Date().toISOString()
 
   await customerModuleService.updateCustomers(customerId, {
     metadata: {
-      ...currentCustomerMetadata,
       subscription_pending_plan_id: plan.id,
       subscription_pending_plan_title: plan.title,
       subscription_pending_plan_selected_at: nowIso,

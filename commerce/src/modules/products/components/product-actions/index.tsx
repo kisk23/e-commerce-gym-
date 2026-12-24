@@ -1,5 +1,11 @@
 "use client"
 
+import {
+  MIN_ITEM_WEIGHT_G,
+  WEIGHT_STEP_G,
+  toSafeWeight,
+  toWeightUnits,
+} from "@modules/bundle/utils/weight"
 import { addCustomBundleToCart } from "@lib/data/bundles"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
@@ -25,10 +31,6 @@ type ProductActionsProps = {
   disabled?: boolean
 }
 
-const WEIGHT_STEP_G = 100
-const DEFAULT_WEIGHT_G = 500
-const MIN_BUNDLE_WEIGHT_G = 500
-const MIN_BUNDLE_UNITS = Math.round(MIN_BUNDLE_WEIGHT_G / WEIGHT_STEP_G)
 
 const optionsAsKeymap = (
   variantOptions: HttpTypes.StoreProductVariant["options"]
@@ -52,7 +54,7 @@ export default function ProductActions({
   const [isAddingBundle, setIsAddingBundle] = useState(false)
   const [isSubmittingBundle, setIsSubmittingBundle] = useState(false)
   const [bundleMessage, setBundleMessage] = useState<string | null>(null)
-  const [weightG, setWeightG] = useState(DEFAULT_WEIGHT_G)
+  const [weightG, setWeightG] = useState(MIN_ITEM_WEIGHT_G)
   const countryCode = useParams().countryCode as string
 
   // If there is only 1 variant, preselect the options
@@ -134,7 +136,7 @@ export default function ProductActions({
   const actionsRef = useRef<HTMLDivElement>(null)
 
   const inView = useIntersection(actionsRef, "0px")
-  const bundleQuantityG = Math.max(MIN_BUNDLE_WEIGHT_G, weightG)
+  const bundleQuantityG = Math.max(MIN_ITEM_WEIGHT_G, weightG)
   const categoryName = product.categories?.[0]?.name || product.type?.value
   const canUseSelectedVariant =
     !!selectedVariant && !!isValidVariant && !!inStock && !disabled
@@ -143,12 +145,11 @@ export default function ProductActions({
     const parsed = Number(value)
 
     if (!Number.isFinite(parsed)) {
-      setWeightG(DEFAULT_WEIGHT_G)
+      setWeightG(MIN_ITEM_WEIGHT_G)
       return
     }
 
-    const roundedToStep = Math.round(parsed / WEIGHT_STEP_G) * WEIGHT_STEP_G
-    setWeightG(Math.max(DEFAULT_WEIGHT_G, roundedToStep))
+    setWeightG(toSafeWeight(parsed))
   }
 
   const handleAddToBundle = () => {
@@ -180,12 +181,7 @@ export default function ProductActions({
       .filter((item) => !!item.variantId)
       .map((item) => ({
         variant_id: item.variantId,
-        quantity: Math.max(
-          MIN_BUNDLE_UNITS,
-          Math.round(
-            (Number(item.quantity) || MIN_BUNDLE_WEIGHT_G) / WEIGHT_STEP_G
-          )
-        ),
+        quantity: toWeightUnits(item.quantity),
       }))
 
     if (!sanitizedItems.length) {
@@ -282,14 +278,14 @@ export default function ProductActions({
               type="button"
               className="w-12 h-full flex items-center justify-center text-[#0A0A0A] hover:bg-[#F5F5F5] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={() => onWeightChange(String(weightG - WEIGHT_STEP_G))}
-              disabled={!!disabled || isAddingBundle || weightG <= MIN_BUNDLE_WEIGHT_G}
+              disabled={!!disabled || isAddingBundle || weightG <= MIN_ITEM_WEIGHT_G}
               aria-label="Decrease quantity"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
             <input
               type="number"
-              min={DEFAULT_WEIGHT_G}
+              min={MIN_ITEM_WEIGHT_G}
               step={WEIGHT_STEP_G}
               value={weightG}
               onChange={(event) => onWeightChange(event.target.value)}
@@ -307,7 +303,7 @@ export default function ProductActions({
             </button>
           </div>
           <span className="text-xs font-medium text-[#717182] mt-1">
-            Minimum {MIN_BUNDLE_WEIGHT_G}g per bundle item.
+            Minimum {MIN_ITEM_WEIGHT_G}g per bundle item.
           </span>
         </div>
 

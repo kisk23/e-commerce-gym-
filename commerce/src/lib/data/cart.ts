@@ -544,7 +544,9 @@ export async function placeOrder(cartId?: string) {
     const orderCacheTag = await getCacheTag("orders")
     revalidateTag(orderCacheTag)
 
-    removeCartId()
+    if (id === (await getCartId())) {
+      await removeCartId()
+    }
     redirect(`/${countryCode}/order/${cartRes?.order.id}/confirmed`)
   }
 

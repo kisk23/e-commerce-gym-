@@ -96,6 +96,9 @@ module.exports = defineConfig({
       resolve: "./src/modules/email-verification",
     },
     {
+      resolve: "./src/modules/weekly-subscription",
+    },
+    {
       resolve: "@medusajs/medusa/payment",
       options: {
         providers: [

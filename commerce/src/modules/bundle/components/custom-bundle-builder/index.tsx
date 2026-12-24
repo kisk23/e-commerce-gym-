@@ -14,6 +14,7 @@ import {
 } from "@modules/bundle/types"
 import { HttpTypes } from "@medusajs/types"
 import { useState } from "react"
+import { toWeightUnits } from "@modules/bundle/utils/weight"
 import BundleProductControls from "../bundle-product-controls"
 
 type CustomBundleBuilderProps = {
@@ -24,10 +25,6 @@ type CustomBundleBuilderProps = {
   filters: BundleProductFilters
   pagination: BundleProductPagination
 }
-
-const WEIGHT_STEP_G = 100
-const MIN_ITEM_WEIGHT_G = 500
-const MIN_ITEM_UNITS = Math.round(MIN_ITEM_WEIGHT_G / WEIGHT_STEP_G)
 
 const BuilderContent = ({
   countryCode,
@@ -65,12 +62,7 @@ const BuilderContent = ({
       .filter((item) => !!item.variantId)
       .map((item) => ({
         variant_id: item.variantId,
-        quantity: Math.max(
-          MIN_ITEM_UNITS,
-          Math.round(
-            (Number(item.quantity) || MIN_ITEM_WEIGHT_G) / WEIGHT_STEP_G
-          )
-        ),
+        quantity: toWeightUnits(item.quantity),
       }))
 
     if (!sanitizedItems.length) {

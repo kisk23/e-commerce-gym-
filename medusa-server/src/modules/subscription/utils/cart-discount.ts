@@ -90,6 +90,12 @@ export const applySubscriptionDiscountToCart = async ({
         return false
       }
 
+      // Custom-priced lines with no variant (weekly subscriptions) already
+      // carry their agreed price.
+      if (item.is_custom_price && !item.variant_id) {
+        return false
+      }
+
       if (item.is_giftcard) {
         return false
       }

@@ -11,8 +11,10 @@ import PaymentContainer, {
 } from "@modules/checkout/components/payment-container"
 import Divider from "@modules/common/components/divider"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
+
+const SUBSCRIPTION_STRIPE_WALLETS = { link: "never" as const }
 
 const isRedirectError = (err: unknown) =>
   typeof (err as { digest?: unknown })?.digest === "string" &&
@@ -30,6 +32,13 @@ const StripeImmediateOrderButton = ({
   const stripe = useStripe()
   const elements = useElements()
   const [submitting, setSubmitting] = useState(false)
+  const buttonRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!disabled) {
+      buttonRef.current?.scrollIntoView({ block: "nearest" })
+    }
+  }, [disabled])
 
   const handlePayment = async () => {
     setSubmitting(true)
@@ -104,16 +113,18 @@ const StripeImmediateOrderButton = ({
   }
 
   return (
-    <Button
-      size="large"
-      className="mt-6 w-full h-11 rounded-md bg-[rgb(var(--primary))] text-white text-sm font-medium hover:bg-primary/80"
-      onClick={handlePayment}
-      isLoading={submitting}
-      disabled={disabled || submitting}
-      data-testid="submit-payment-button"
-    >
-      Pay and place order
-    </Button>
+    <div ref={buttonRef}>
+      <Button
+        size="large"
+        className="mt-6 w-full h-11 rounded-md bg-[rgb(var(--primary))] text-white text-sm font-medium hover:bg-primary/80"
+        onClick={handlePayment}
+        isLoading={submitting}
+        disabled={disabled || submitting}
+        data-testid="submit-payment-button"
+      >
+        Pay and place order
+      </Button>
+    </div>
   )
 }
 
@@ -286,6 +297,11 @@ const Payment = ({
                     setCardBrand={setCardBrand}
                     setError={setError}
                     setCardComplete={setCardComplete}
+                    wallets={
+                      mode === "subscription"
+                        ? SUBSCRIPTION_STRIPE_WALLETS
+                        : undefined
+                    }
                   />
                 ) : (
                   <PaymentContainer

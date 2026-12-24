@@ -1,5 +1,6 @@
 "use client"
 
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { convertToLocale } from "@lib/util/money"
 import { Button } from "@medusajs/ui"
 import Image from "next/image"
@@ -184,6 +185,15 @@ export default function BundleSummary({
           >
             Add Bundle to Cart
           </Button>
+          {items.length > 0 && (
+            <LocalizedClientLink
+              href="/subscribe?bundle=custom"
+              className="w-full h-12 rounded-xl border border-[#1A330B] text-[#1A330B] font-semibold flex items-center justify-center"
+              data-testid="subscribe-custom"
+            >
+              Subscribe weekly
+            </LocalizedClientLink>
+          )}
           {items.length > 0 && (
             <Button
               variant="secondary"
